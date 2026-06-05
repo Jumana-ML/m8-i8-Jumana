@@ -11,25 +11,33 @@ service must be running locally (the autograder workflow brings it up; for
 local runs, `docker run` Weaviate first and `python ingest.py`).
 """
 
-import os
-import sys
-
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-
 import pytest
-
+from rag_service import retrieve, build_prompt, groundedness_score
 
 def test_retrieve_returns_k_or_fewer():
     """retrieve(query, k=N) should return at most N items, each a dict."""
-    pytest.fail("Not implemented — write your test here")
-
+    k = 5
+    results = retrieve("refactor long functions", k=k)
+    assert isinstance(results, list)
+    assert len(results) <= k
+    if len(results) > 0:
+        assert "doc_id" in results[0]
+        assert "title" in results[0]
+        assert "answer_text" in results[0]
 
 def test_build_prompt_includes_context():
-    """build_prompt(query, contexts) should include all context titles in the
-    rendered prompt and the literal string 'Question:' before the query."""
-    pytest.fail("Not implemented — write your test here")
-
+    """build_prompt(query, contexts) should include required components."""
+    query = "How to use RAG?"
+    contexts = [{"title": "Doc A", "answer_text": "Answer A"}]
+    prompt = build_prompt(query, contexts)
+    assert "Answer the question using only the context" in prompt
+    assert "[1] Doc A: Answer A" in prompt
+    assert f"Question: {query}" in prompt
+    assert "Answer:" in prompt
 
 def test_groundedness_zero_for_unrelated_answer():
     """groundedness_score(unrelated_answer, contexts) should be ~ 0.0."""
-    pytest.fail("Not implemented — write your test here")
+    contexts = [{"answer_text": "The apple is a red fruit."}]
+    score = groundedness_score("xyzzy quux plugh", contexts)
+    assert isinstance(score, float)
+    assert score <= 0.1
