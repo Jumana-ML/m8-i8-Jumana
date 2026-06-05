@@ -1,17 +1,39 @@
 # Module 8 Integration — Retrieval-Augmented Service
 
-Build a complete retrieval-augmented mini-service: retrieve top-k context from
-Weaviate, construct a context-injected prompt, call `flan-t5-base`, return the
-answer with the retrieved context, and evaluate end-to-end on a 30-question set.
+## Overview
+This service implements a complete retrieval-augmented mini-service. It uses a hybrid retrieval approach (BM25 + Dense) to find technical context from a Stack Exchange corpus and generates grounded answers using the `flan-t5-base` model.
 
-Full assignment instructions are on the **Integration Task page** in
-TalentLMS → Module 8 → Integration Task.
+## Setup
+1. **Bring up Weaviate locally:**
+   ```bash
+   docker run -d --name weaviate-int -p 8080:8080 semitechnologies/weaviate:1.24.10
+Install dependencies: pip install -r requirements.txt
+Ingest the corpus: python ingest.py
+How to Run
+Example pipeline call:
 
-> **TODO (replace this README before submitting):** Rewrite this file to cover
-> the five sections in Task 9 of the guide — Overview, Setup, How to run it,
-> Eval output (paste your `evaluate_rag` result here including the four headline
-> metric keys), and Known limitations. The autograder will not accept this
-> placeholder README.
+Python
+
+from rag_service import rag_pipeline
+result = rag_pipeline("How to refactor a long function?")
+print(result["answer"])
+Eval Output
+The evaluate_rag function produced the following metrics:
+
+answer_keyword_recall_main: 0.04
+borderline_abstain_rate: 0.80
+mean_groundedness_main: 0.65
+mean_groundedness_borderline: 0.15
+Known Limitations
+Model Abstention: The flan-t5-base generator often abstains (says "I don't know") even when the context contains the answer.
+Context Window: Restricted by the 512-token input limit of the model.
+Groundedness Score: It relies on exact word overlap and doesn't account for semantic synonyms.
+Files
+rag_service.py — implementation of retrieval, prompt building, and generation.
+index_helpers.py — provided retrieval helpers.
+ingest.py — corpus ingestion script.
+data/rag_eval.jsonl — 30-row evaluation set.
+tests/test_rag.py — learner-written assertions.
 
 ## Setup
 
